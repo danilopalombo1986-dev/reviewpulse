@@ -3,76 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ReviewPulse: AI triage for App Store reviews</title>
-<meta name="description" content="Paste an App Store link. ReviewPulse reads recent reviews from many countries, groups recurring problems, flags issues that are growing and drafts replies, using open models on Nebius Token Factory.">
+<title>ReviewPulse: a smoke detector for App Store reviews</title>
+<meta name="description" content="ReviewPulse reads App Store reviews in every country, warns you when a problem is really spreading, shows the reviews behind every claim, and lets you test the alarm with a fire drill. Open models on Nebius Token Factory.">
+<meta property="og:title" content="ReviewPulse: a smoke detector for App Store reviews">
+<meta property="og:description" content="It warns you when a problem is really spreading. And you can test the alarm.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="wrap head">
-    <div class="logo"><span class="pulse"></span>ReviewPulse</div>
-    <nav><a href="#how">How it works</a><a href="https://github.com/danilopalombo1986-dev/reviewpulse">GitHub</a></nav>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>ReviewPulse</a>
+    <nav aria-label="Main">
+      <a href="#reports">Reports</a>
+      <a href="#accuracy">Accuracy</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/danilopalombo1986-dev/reviewpulse">GitHub</a>
+    </nav>
   </div>
 </header>
-<main class="wrap">
-  <section class="hero">
-    <h1>Know what your users are upset about, before your rating drops.</h1>
-    <p class="lead">Paste an App Store link. ReviewPulse reads the latest reviews from every country you pick, groups recurring problems, flags the ones that are growing this week and drafts a reply for each angry review, in the reviewer's language.</p>
-  </section>
 
-  <section class="panel" id="run">
-    <form id="form">
-      <label>App Store link or app ID
-        <input id="app" required placeholder="https://apps.apple.com/us/app/.../id310633997">
-      </label>
-      <div class="row">
-        <label>Countries
-          <input id="countries" value="us,gb,ca,au,it,de">
-        </label>
-        <label>Reviews per country
-          <input id="per" type="number" min="20" max="500" value="100">
-        </label>
-      </div>
-      <details>
-        <summary>Nebius Token Factory settings</summary>
-        <label>API key <span class="muted">(kept only in this browser, sent only to Nebius)</span>
-          <input id="key" type="password" autocomplete="off" placeholder="Your Nebius Token Factory API key">
-        </label>
-        <div class="row">
-          <label>Analysis model
-            <input id="model" value="deepseek-ai/DeepSeek-V4.1-Flash-1017-fast">
-          </label>
-          <label>Endpoint
-            <input id="base" value="https://api.tokenfactory.eu-south1.nebius.com/v1/">
-          </label>
+<main id="main">
+  <div id="view-home">
+    <section class="wrap hero" id="home">
+      <div>
+        <h1>A smoke detector for App Store reviews. You can test this one.</h1>
+        <p class="lead">ReviewPulse reads your reviews in every country and warns you when a problem is really spreading. Each alarm is checked against luck, double-checked by a second model, and comes with the reviews behind it.</p>
+        <div class="actions">
+          <a class="btn" href="#report/strava">Open a real alarm</a>
+          <a class="btn ghost" href="#analyse">Analyse your app</a>
         </div>
-        <label class="check"><input id="remember" type="checkbox"> Remember the key on this device</label>
-      </details>
-      <div class="actions">
-        <button type="submit" id="go">Analyse reviews</button>
-        <button type="button" id="sample" class="ghost">Open a sample report</button>
       </div>
-      <p id="status" class="muted" aria-live="polite"></p>
-      <div id="progress" class="bar hidden"><div></div></div>
-    </form>
-  </section>
+      <figure id="hero-chart" class="card chart-card" aria-live="polite"><p class="muted">Loading the Strava report</p></figure>
+    </section>
 
-  <section id="report"></section>
+    <section class="wrap" id="reports">
+      <h2>Three real reports, no key needed</h2>
+      <p class="sub">Saved runs on public reviews, with their fire drills and answers.</p>
+      <div class="gallery" id="gallery"></div>
+    </section>
 
-  <section id="how">
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li><b>Collect.</b> Up to 500 of the most recent reviews per country from Apple's public review feed. No login, no scraping of private data.</li>
-      <li><b>Tag.</b> An open model on Nebius Token Factory reads every review and writes short, reusable problem labels, sentiment, language and a one-line summary.</li>
-      <li><b>Cluster.</b> A second pass merges near-duplicate labels into a clean issue list (bug, UX, pricing, account, performance...).</li>
-      <li><b>Score.</b> Each issue gets an impact score from volume, star rating and growth: issues whose share of reviews doubled in the last 7 days (or in the newest third of the reviews, for apps that get hundreds a week) are flagged as emerging.</li>
-      <li><b>Act.</b> Reply drafts for the newest 1-2 star reviews, in the reviewer's language, plus a 120-word brief for the team.</li>
-    </ol>
-    <p class="muted">Everything runs in your browser: reviews come straight from Apple and the AI calls go straight to Nebius with your key. For scheduled alerts, use the command-line version in the repository.</p>
-  </section>
+    <section class="wrap" id="analyse">
+      <h2>Analyse your app</h2>
+      <p class="sub">About a minute for 500 reviews. Reviews go from Apple to your browser, then straight to Nebius with your own key.</p>
+      <form id="form" class="card form" autocomplete="off">
+        <div class="field search">
+          <label for="app">App name, App Store link or ID</label>
+          <input id="app" required placeholder="Try “Notion” or paste a link" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list">
+          <ul id="matches" role="listbox" aria-label="Matching apps" hidden></ul>
+          <p id="picked" class="picked" hidden></p>
+        </div>
+        <fieldset class="field">
+          <legend>Countries</legend>
+          <div id="countries" class="chips"></div>
+        </fieldset>
+        <div class="field">
+          <label for="per">Newest reviews per country</label>
+          <select id="per"><option>50</option><option selected>100</option><option>200</option><option>500</option></select>
+        </div>
+        <div class="field">
+          <label for="key">Nebius Token Factory API key</label>
+          <input id="key" type="password" autocomplete="off" placeholder="Paste your key" aria-describedby="keyhelp">
+          <p id="keyhelp" class="hint">Sent only to Nebius, from this browser. <a href="https://docs.tokenfactory.nebius.com/">How to get a key</a></p>
+          <label class="check"><input id="remember" type="checkbox"> Remember it on this device</label>
+        </div>
+        <details>
+          <summary>Models and endpoint</summary>
+          <div class="field"><label for="reader">Reader model (reads every review)</label><input id="reader"></div>
+          <div class="field"><label for="judge">Judge model (checks alarms, answers questions)</label><input id="judge"></div>
+          <div class="field"><label for="base">Endpoint</label><input id="base"></div>
+        </details>
+        <div class="actions">
+          <button type="submit" class="btn" id="go">Analyse reviews</button>
+          <button type="button" class="btn ghost" id="open-file">Open a saved report</button>
+          <input type="file" id="file" accept="application/json,.json" hidden>
+        </div>
+        <div id="run-status" class="status" role="status"></div>
+      </form>
+    </section>
+
+    <section class="wrap" id="accuracy">
+      <h2>How often does the alarm work?</h2>
+      <p class="sub">Measured, not promised. We hid fake complaints among 500 real reviews per app, on problems never used while building the detector.</p>
+      <div id="bench" class="bench"></div>
+    </section>
+
+    <section class="wrap" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><h3>Read</h3><p>DeepSeek V4.1 Flash on Nebius Token Factory reads every review, in any language, and writes short problem labels and a one-line English summary.</p></li>
+        <li><h3>Group</h3><p>Labels are merged into issues. GLM-5.4 then looks for specific problems hidden inside the broad ones. It sees no dates, so it cannot favour what is new.</p></li>
+        <li><h3>Test against luck</h3><p>Plain code compares recent mentions with what would be normal in each country, then shuffles the timing 2,000 times. An alarm rings only if luck almost never does the same.</p></li>
+        <li><h3>Double-check</h3><p>GLM-5.4 re-reads the reviews behind each alert and throws out the unrelated ones. The statistics run again on what is left.</p></li>
+        <li><h3>Hand off</h3><p>A 20-second brief, a ready GitHub issue with the evidence, and reply drafts in the reviewer’s language, for a person to approve.</p></li>
+      </ol>
+      <p class="note">To watch an app every day, use the <a href="https://github.com/danilopalombo1986-dev/reviewpulse#run-it-every-day">command line</a>. It remembers past reviews and sends a Slack or Discord message only for new alarms.</p>
+    </section>
+  </div>
+
+  <div id="view-report" class="wrap" hidden></div>
 </main>
-<footer class="wrap muted">ReviewPulse · open source (MIT) · built for the Nebius AI Builder Hackathon · not affiliated with Apple</footer>
-<script src="pipeline.js"></script>
-<script src="app.js"></script>
+
+<footer class="wrap foot">
+  <p>Open source, MIT license. Built for the Nebius AI Builder Hackathon with AI coding assistance (Claude). Not affiliated with Apple or with the apps shown.</p>
+</footer>
+
+<dialog id="issue" aria-labelledby="issue-title"></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
 </body>
 </html>

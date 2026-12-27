@@ -1,80 +1,97 @@
 # ReviewPulse
 
-**AI triage for App Store reviews, running on open models served by Nebius Token Factory.**
+**A smoke detector for App Store reviews. You can test this one.**
 
-Paste an App Store link. ReviewPulse reads the latest reviews from every country you pick, groups recurring problems into a clean issue list, flags the issues that are growing right now, drafts a reply for each recent 1-2 star review in the reviewer's own language, and writes a short brief for the team.
+ReviewPulse reads an app's reviews in every country and warns you when a problem is really spreading. Each alarm is checked against luck, double-checked by a second model, and comes with the reviews behind it.
 
-- **Web app (no install):** https://danilopalombo1986-dev.github.io/reviewpulse/ (bring your own Nebius Token Factory API key; it stays in your browser)
-- **Command line:** scheduled runs with Slack/Discord alerts when a new issue starts growing
+[Open the live app](https://danilopalombo1986-dev.github.io/reviewpulse/) · [See a real alarm](https://danilopalombo1986-dev.github.io/reviewpulse/#report/strava) (no key needed)
 
-## Why
+![Tests](https://github.com/danilopalombo1986-dev/reviewpulse/actions/workflows/tests.yml/badge.svg)
 
-Small app teams get hundreds of reviews a week across dozens of App Store countries. Reading them is slow, the useful signal ("login code not arriving since v4.2, mostly in Germany") is buried under noise, and by the time someone notices, the rating has already dropped. ReviewPulse turns that stream into a ranked list of problems, an early warning for the ones that are spreading, and ready-to-edit replies.
+On 27 December 2026 it read 500 recent Strava reviews from five countries and rang for one problem: login and signup failures. 16 of the newest reviews mention it, where about 4.5 would be normal. Shuffling the dates 2,000 times never produced a jump that large.
+
+## What you get
+
+- **Alarms you can trust.** "Rising" is decided by statistics in plain code, not by a model's opinion.
+- **Evidence.** Every issue, brief sentence and answer opens the original reviews.
+- **A fire drill.** Describe a problem. ReviewPulse writes fake complaints in several languages, hides them among the real reviews and runs the whole detector again, so you can see if the alarm rings.
+- **A hand-off.** One click opens a GitHub issue with countries, versions and quotes already filled in.
+- **Reply drafts** in the reviewer's language, for a person to approve. Nothing is posted for you.
 
 ## How it works
 
-| Step | What happens | Where |
+Every AI step is a direct call to [Nebius Token Factory](https://docs.tokenfactory.nebius.com/) at runtime.
+
+| Step | Done by | What happens |
 |---|---|---|
-| 1. Collect | Up to 500 most recent reviews per country from Apple's public customer-reviews feed | Apple (public, no login) |
-| 2. Tag | The model reads reviews in batches of 25 and returns 0-3 reusable problem labels, sentiment, language and a one-line summary per review (strict JSON) | **Nebius Token Factory** |
-| 3. Cluster | A second call merges near-duplicate labels into 5-15 issues with a type (bug, UX, pricing, account, performance, content, feature request) | **Nebius Token Factory** |
-| 4. Score | Deterministic code computes volume, average stars, countries, versions and growth: an issue whose share of reviews at least doubled in the last 7 days, or in the newest third of the sample when the app gets hundreds of reviews a week (and has 3+ recent reviews) is **emerging**. Impact = volume x star pain + recent momentum | local |
-| 4b. Verify | For each emerging issue the model re-reads the reviews behind it; unrelated ones are dropped and the score is computed again, to avoid false alarms | **Nebius Token Factory** |
-| 5. Act | Reply drafts for the newest 1-2 star reviews, in the reviewer's language, plus a 120-word team brief | **Nebius Token Factory** |
+| Read | DeepSeek V4.1 Flash | Labels every review, in any language, in batches of 25 |
+| Group | DeepSeek V4.1 Flash, then GLM-5.4 | Merges labels into issues, then looks for specific problems hidden inside broad ones. It never sees dates, so it cannot favour what is new |
+| Test against luck | Plain code | Compares recent mentions with what would be normal in each country, then shuffles the dates 2,000 times |
+| Double-check | GLM-5.4 | Re-reads the reviews behind each alert and rejects unrelated ones. The statistics run again on what is left |
+| Hand off | Both | Brief, reply drafts, GitHub issue |
 
-The analysis model is configurable; the default is DeepSeek V4.1 Flash on Token Factory. Every call goes directly to the Token Factory OpenAI-compatible endpoint (`https://api.tokenfactory.eu-south1.nebius.com/v1/chat/completions`), no third-party router.
+"Recent" means the last 7 days in each country, or the newest third of the reviews when an app is so busy that 7 days cover almost everything. Many issues are tested at once, so the shuffle compares each one with the *strongest* fluke among all of them. An alarm needs at least 3 recent mentions and a luck below 5%.
 
-## Web app
+The engine is one file, [`web/engine.js`](web/engine.js), used by both the web app and the command line. It has no dependencies.
 
-`web/` is a static app (HTML + vanilla JS, no build step). It fetches reviews straight from Apple and calls Token Factory straight from the browser (both allow CORS), so there is no server to run and no data stored anywhere except your browser. Review text is rendered with DOM APIs, never as HTML.
+## How often does the alarm work?
 
-Run locally:
+We hid fake complaints among 500 real reviews for each of three apps, using three problems that were not used while building the detector. Then we shuffled the dates of the real reviews, so that nothing was really rising, and counted the alarms.
 
-```bash
-cd web && python3 -m http.server 8000
-# open http://localhost:8000
+| | Latest run | Earlier run, same day |
+|---|---|---|
+| 5 fake reviews in 500 | 9 of 9 caught (7 alarm, 2 watch) | 8 of 9 (8 alarm) |
+| 3 fake reviews in 500 | 1 of 9 caught | 2 of 9 |
+| False alarms | 24 of 600 (4.0%) | 20 of 600 (3.3%) |
+
+"Caught" means that an alert appeared and was mainly about the fake reviews. Between the two runs we made a new saved report for Sonos and added a fallback for incomplete groupings. The models are not deterministic, so expect small differences.
+
+This is a small test on three apps, and the fake reviews are written by the same family of models that reads them, so real complaints can be harder. Script and raw results are in [`bench/`](bench/). To repeat it (about $1.25 at list price):
+
+```sh
+NEBIUS_API_KEY=... node bench/drills.js web/reports/*.json
 ```
 
-It is deployed to GitHub Pages by `.github/workflows/pages.yml`.
+## Use it
 
-## Command line
+**In the browser.** Open the [live app](https://danilopalombo1986-dev.github.io/reviewpulse/#analyse), pick an app and paste your Token Factory key. There is no server: the browser talks to Apple and to Nebius directly. The key is saved only if you ask. 500 reviews take about a minute and cost $0.10 to $0.20 at list price.
 
-```bash
-pip install -r requirements.txt
-export NEBIUS_API_KEY=...            # Token Factory API key
-python -m reviewpulse "https://apps.apple.com/us/app/whatsapp-messenger/id310633997" \
-  --countries us,gb,de,it --per-country 150 --replies 15 \
-  --alert-webhook "$SLACK_WEBHOOK_URL"
-# writes out/<app id>.html (dashboard) and out/<app id>.json (all data)
+**On your computer.** With Node 20 or newer:
+
+```sh
+git clone https://github.com/danilopalombo1986-dev/reviewpulse
+cd reviewpulse
+export NEBIUS_API_KEY=...
+node cli.js https://apps.apple.com/us/app/strava/id426826309 --countries us,gb,de
 ```
 
-Options: `--model` (any Token Factory model id), `--out`, `--offline` (dry run with keyword rules instead of AI, for testing the plumbing only).
+The report is saved in `report.json`, which the web app can open. Run `node cli.js --help` for all options.
 
-Run it daily from cron or a GitHub Actions schedule to get an alert only when something new starts growing.
+## Run it every day
 
-## Tests
-
-```bash
-pip install -r requirements.txt -r requirements-dev.txt
-python -m pytest -q                 # scoring, parsing, alerts (no network, no AI)
-python -m playwright install chromium
-python tests/e2e_web.py             # full browser run with real Apple data and a stubbed Token Factory
+```sh
+node cli.js 426826309 --countries us,gb,de,it,fr \
+  --history strava.json --webhook https://hooks.slack.com/services/...
 ```
 
-## Project layout
-
-```
-reviewpulse/   Python package: fetch.py, llm.py (Token Factory client), analyze.py, report.py, alerts.py, CLI
-web/           static web app: pipeline.js (same pipeline in JS), app.js (UI), samples/
-tests/         unit tests and browser end-to-end test
-```
+With `--history` only new reviews are read by the AI, and the baseline grows over time. The Slack or Discord webhook is called only for new alarms, not for ones it already reported. Put the command in cron or in any scheduler.
 
 ## Limits
 
-- Apple's public feed exposes only the most recent ~500 reviews per country; run on a schedule to build history.
-- Google Play is not supported yet.
-- AI output can be wrong: replies are drafts for a human to approve, never posted automatically.
+- It reads Apple's public review feed, which gives at most 500 recent reviews per country. Google Play is not supported.
+- Three or fewer complaints usually look like luck, so very small problems stay quiet.
+- With a 5% threshold, some alarms will be false. Open the evidence before you act.
+- Two runs on the same reviews can group them differently. In one test a borderline signup problem was a "watch" in the first run and an alarm in the second. Strong signals are more stable than borderline ones.
+- AI labels and summaries can be wrong. The original text is always next to them.
+
+## Tests
+
+```sh
+npm test                                     # engine, offline
+npm install && npx playwright install chromium
+npm run test:ui                              # clicks every link and button, desktop and phone
+```
 
 ## Credits
 
-Built for the Nebius AI Builder Hackathon (2026-27) by an independent developer with heavy use of AI coding assistance (Claude). Not affiliated with Apple. MIT license.
+MIT license. Built for the Nebius AI Builder Hackathon with AI coding assistance (Claude). Font: Instrument Sans, SIL Open Font License. Not affiliated with Apple, Nebius or the apps shown.

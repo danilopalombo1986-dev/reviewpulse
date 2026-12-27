@@ -1,0 +1,15 @@
+{
+  "name": "reviewpulse",
+  "version": "1.0.0",
+  "description": "A smoke detector for App Store reviews, running on open models served by Nebius Token Factory",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "reviewpulse": "cli.js" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "python3 -m http.server 8000 -d web",
+    "test": "node --test tests/engine.test.js",
+    "test:ui": "node tests/ui.test.js"
+  },
+  "devDependencies": { "playwright": "^1.50.0" }
+}
