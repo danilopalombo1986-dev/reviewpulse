@@ -74,7 +74,7 @@ async function getJSON(url, tries = 4) {
     try {
       const r = await fetch(url);
       if (r.ok) return await r.json();
-      if ([400, 403, 404].includes(r.status)) return null;
+      if (r.status === 400 || r.status === 404) return null; // 403 is Apple's rate limit: wait and try again
     } catch { /* network hiccup: try again */ }
     await sleep(900 * (a + 1));
   }
@@ -84,8 +84,9 @@ const appOf = (r) => ({ id: String(r.trackId), name: r.trackName, developer: r.a
   ratingCount: r.userRatingCount, version: r.version, url: r.trackViewUrl });
 
 export async function searchApps(term, country = "us") {
-  const d = await getJSON(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=software&limit=6&country=${country}`, 2);
-  return ((d && d.results) || []).map(appOf);
+  const d = await getJSON(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=software&limit=6&country=${country}`, 3);
+  if (!d) throw new Error("Apple's search did not answer. Try again, or paste the App Store link.");
+  return (d.results || []).map(appOf);
 }
 async function appInfo(id, countries) {
   for (const cc of countries) {

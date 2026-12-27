@@ -1,6 +1,6 @@
 /* Clicks everything, on a desktop and a phone. Run with: npm run test:ui [address] [--live]
    Without --live, Apple and Nebius are replaced by stubs, so it needs no key and no network.
-   With --live it uses the real services and NEBIUS_API_KEY. */
+   With --live it uses the real services and NEBIUS_API_KEY. --form skips the saved reports. */
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const args = process.argv.slice(2), live = args.includes("--live"), web = new URL("../web", import.meta.url).pathname;
+const args = process.argv.slice(2), live = args.includes("--live"), formOnly = args.includes("--form"), web = new URL("../web", import.meta.url).pathname;
 let base = args.find((a) => a.startsWith("http")), server;
 if (!base) {
   const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
@@ -22,8 +22,10 @@ if (!base) {
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
 const APP = { trackId: 1232780281, trackName: "Notion", artistName: "Notion Labs", averageUserRating: 4.8, userRatingCount: 10, version: "1.0", trackViewUrl: "https://apps.apple.com/app/id1232780281" };
 async function stubs(page) {
+  let refused = false; // Apple sometimes answers 403 once and then works
   await page.route(/itunes\.apple\.com/, (r) => {
-    const u = r.request().url(); const cc = (u.match(/com\/(\w\w)\/rss/) || [])[1];
+    const u = r.request().url(); if (u.includes("/search") && !refused) { refused = true; return r.fulfill({ status: 403, headers: cors }); }
+    const cc = (u.match(/com\/(\w\w)\/rss/) || [])[1];
     const page = +(u.match(/page=(\d+)/) || [])[1] - 1;
     const entry = cc && page < 2 ? Array.from({ length: 50 }, (_, k) => k + page * 50).map((i) => ({ id: { label: `${i}` }, "im:rating": { label: "1" }, title: { label: "Bad" }, content: { label: i < 6 ? "login code never arrives" : "too many ads" }, "im:version": { label: "1.0" }, updated: { label: new Date(Date.now() - i * 864e5 / 2).toISOString() } })) : [];
     r.fulfill({ json: cc ? { feed: { entry } } : { results: [APP] }, headers: cors });
@@ -49,9 +51,9 @@ let clicks = 0;
 async function check(name, viewport, mobile) {
   const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, acceptDownloads: true });
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin });
-  const page = await ctx.newPage(); const errors = []; page.setDefaultTimeout(live ? 170000 : 8000);
+  const page = await ctx.newPage(); const errors = []; page.setDefaultTimeout(live ? 120000 : 8000);
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error" && !/401/.test(m.text())) errors.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !/40[13]/.test(m.text())) errors.push(m.text()); });
   if (!live) await stubs(page);
   const click = async (sel) => { const l = typeof sel === "string" ? page.locator(sel).first() : sel; await l.click(); clicks++; };
   const fits = async (where) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: ${where} is wider than the screen`);
@@ -71,7 +73,7 @@ async function check(name, viewport, mobile) {
   await fits("home"); await page.goto(base + "#report/nothing"); await page.locator(".error").waitFor(); await click("text=Back to the reports");
 
   // Every control in the three saved reports.
-  for (const slug of ["strava", "sonos", "duolingo"]) {
+  for (const slug of formOnly ? [] : ["strava", "sonos", "duolingo"]) {
     await page.goto(`${base}#report/${slug}`); await page.locator("#view-report h1").waitFor(); await fits(slug);
     const [dl] = await Promise.all([page.waitForEvent("download"), click("text=Download report")]); const saved = await dl.path();
     for (const chip of await page.locator("section .chips[aria-label='Filter by type'] button").all()) { await click(chip); assert.equal(await chip.getAttribute("aria-pressed"), "true"); assert.ok(await page.locator("tbody tr").count() > 0); }
@@ -97,7 +99,9 @@ async function check(name, viewport, mobile) {
 
   // The form: missing key, wrong key, search by keyboard, a full run, then a question and a drill on the new report.
   await page.goto(`${base}#analyse`); await page.locator("#app").waitFor(); await page.fill("#app", ""); await page.locator("#app").pressSequentially("Notion", { delay: 30 });
-  await page.locator("#matches [role=option]").first().waitFor(); await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); assert.match(await page.locator("#picked").textContent(), /Notion/);
+  await page.locator("#matches li").first().waitFor();
+  if (live && await page.locator("#matches .none").count()) { console.log(`${name}: Apple's search is rate limited, using the link instead`); await page.fill("#app", APP.trackViewUrl); }
+  else { await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter"); assert.match(await page.locator("#picked").textContent(), /Notion/); }
   await click("#go"); assert.match(await page.locator("#run-status").textContent(), /key/i);
   if (!live) { await page.fill("#key", "wrong"); await click("#go"); await page.locator("#run-status .error", { hasText: "rejected" }).waitFor().catch(async () => { throw new Error("wrong key shows: " + await page.locator("#run-status").textContent()); }); }
   for (const c of live ? ["fr", "it", "de"] : ["fr"]) await click(`#countries label:has([value=${c}])`);

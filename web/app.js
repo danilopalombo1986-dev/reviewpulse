@@ -99,7 +99,7 @@ function renderReport(result, slug) {
     el("div", {}, badge("alarm"), el("h2", {}, c.name), el("p", { class: "lead" }, c.description), el("p", {}, evidence(c)),
       el("p", { class: "muted small" }, `A second model re-read ${c.reviewIds.length + (c.rejected || []).length} reviews and kept ${c.reviewIds.length}.`),
       el("button", { type: "button", class: "btn", onclick: () => open(c) }, `See the ${plural(c.count, "review")}`)), strip(result, c, { compact: true, onpick: () => open(c) })))
-    : [el("article", { class: "card quiet" }, badge("steady"), el("h2", {}, "No alarm"), el("p", {}, `${plural(result.tested || result.clusters.length, "problem")} tested. ${watch.length ? `${plural(watch.length, "issue")} to watch, nothing certain.` : "None is rising more than luck would explain."} The complaints below are the usual ones for this app.`))];
+    : [el("article", { class: "card quiet" }, badge(watch.length ? "watch" : "steady"), el("h2", {}, "No alarm"), el("p", {}, `${plural(result.tested || result.clusters.length, "problem")} tested. ${watch.length ? `${plural(watch.length, "issue")} to watch, nothing certain.` : "None is rising more than luck would explain."} The complaints below are the usual ones for this app.`))];
 
   const b = result.brief;
   const brief = el("section", {}, el("h2", {}, "Team brief"), el("div", { class: "card brief" }, el("p", { class: "lead" }, b.headline),
@@ -235,10 +235,12 @@ $("app").addEventListener("input", () => {
   picked = null; $("picked").hidden = true; clearTimeout(searchTimer); const q = $("app").value.trim(), no = ++searchNo;
   if (q.length < 2 || parseAppId(q)) return closeMatches();
   searchTimer = setTimeout(async () => {
-    const found = await searchApps(q); if (no !== searchNo) return; active = -1;
-    $("matches").replaceChildren(...(found.length ? found.map((a, i) => el("li", { role: "option", id: `match-${i}`, "aria-selected": "false", onmousedown: (e) => { e.preventDefault(); choose(a); } }, appIcon(a, 32), el("span", {}, el("b", {}, a.name), el("small", {}, a.developer)))) : [el("li", { class: "none" }, "No app found. Paste its App Store link instead.")]));
+    let found = [], none = "No app found. Paste its App Store link instead.";
+    try { found = await searchApps(q); } catch (e) { none = e.message; }
+    if (no !== searchNo) return; active = -1;
+    $("matches").replaceChildren(...(found.length ? found.map((a, i) => el("li", { role: "option", id: `match-${i}`, "aria-selected": "false", onmousedown: (e) => { e.preventDefault(); choose(a); } }, appIcon(a, 32), el("span", {}, el("b", {}, a.name), el("small", {}, a.developer)))) : [el("li", { class: "none" }, none)]));
     $("matches").hidden = false; $("app").setAttribute("aria-expanded", "true");
-  }, 300);
+  }, 450); // Apple allows about 20 searches a minute
 });
 $("app").addEventListener("keydown", (e) => {
   const opts = [...$("matches").querySelectorAll("[role=option]")]; if ($("matches").hidden || !opts.length) return;
