@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReviewPulse: AI triage for App Store reviews</title>
+<meta name="description" content="Paste an App Store link. ReviewPulse reads recent reviews from many countries, groups recurring problems, flags issues that are growing and drafts replies, using open models on Nebius Token Factory.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <div class="logo"><span class="pulse"></span>ReviewPulse</div>
+    <nav><a href="#how">How it works</a><a href="https://github.com/danilopalombo1986-dev/reviewpulse">GitHub</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Know what your users are upset about, before your rating drops.</h1>
+    <p class="lead">Paste an App Store link. ReviewPulse reads the latest reviews from every country you pick, groups recurring problems, flags the ones that are growing this week and drafts a reply for each angry review, in the reviewer's language.</p>
+  </section>
+
+  <section class="panel" id="run">
+    <form id="form">
+      <label>App Store link or app ID
+        <input id="app" required placeholder="https://apps.apple.com/us/app/.../id310633997">
+      </label>
+      <div class="row">
+        <label>Countries
+          <input id="countries" value="us,gb,ca,au,it,de">
+        </label>
+        <label>Reviews per country
+          <input id="per" type="number" min="20" max="500" value="100">
+        </label>
+      </div>
+      <details>
+        <summary>Nebius Token Factory settings</summary>
+        <label>API key <span class="muted">(kept only in this browser, sent only to Nebius)</span>
+          <input id="key" type="password" autocomplete="off" placeholder="Your Nebius Token Factory API key">
+        </label>
+        <div class="row">
+          <label>Analysis model
+            <input id="model" value="deepseek-ai/DeepSeek-V4.1-Flash-1017-fast">
+          </label>
+          <label>Endpoint
+            <input id="base" value="https://api.tokenfactory.eu-south1.nebius.com/v1/">
+          </label>
+        </div>
+        <label class="check"><input id="remember" type="checkbox"> Remember the key on this device</label>
+      </details>
+      <div class="actions">
+        <button type="submit" id="go">Analyse reviews</button>
+        <button type="button" id="sample" class="ghost">Open a sample report</button>
+      </div>
+      <p id="status" class="muted" aria-live="polite"></p>
+      <div id="progress" class="bar hidden"><div></div></div>
+    </form>
+  </section>
+
+  <section id="report"></section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Collect.</b> Up to 500 of the most recent reviews per country from Apple's public review feed. No login, no scraping of private data.</li>
+      <li><b>Tag.</b> An open model on Nebius Token Factory reads every review and writes short, reusable problem labels, sentiment, language and a one-line summary.</li>
+      <li><b>Cluster.</b> A second pass merges near-duplicate labels into a clean issue list (bug, UX, pricing, account, performance...).</li>
+      <li><b>Score.</b> Each issue gets an impact score from volume, star rating and growth: issues whose share of reviews doubled in the last 7 days (or in the newest third of the reviews, for apps that get hundreds a week) are flagged as emerging.</li>
+      <li><b>Act.</b> Reply drafts for the newest 1-2 star reviews, in the reviewer's language, plus a 120-word brief for the team.</li>
+    </ol>
+    <p class="muted">Everything runs in your browser: reviews come straight from Apple and the AI calls go straight to Nebius with your key. For scheduled alerts, use the command-line version in the repository.</p>
+  </section>
+</main>
+<footer class="wrap muted">ReviewPulse · open source (MIT) · built for the Nebius AI Builder Hackathon · not affiliated with Apple</footer>
+<script src="pipeline.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
