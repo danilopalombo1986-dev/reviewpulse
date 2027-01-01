@@ -1,0 +1,171 @@
+{
+ "date": "2027-01-01",
+ "models": {
+  "reader": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+  "judge": "nvidia/Nemotron-3.5-Super-VL"
+ },
+ "drills": [
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "The app shows other people's private data",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Account deletion and privacy"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Push notification problems"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Dark mode text unreadable"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Dark mode readability"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 2,
+   "issue": "push notifications stopped"
+  },
+  {
+   "app": "Sonos",
+   "problem": "The app shows other people's private data",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Account data isolation and privacy"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 3,
+   "outcome": "alarm",
+   "found": 3,
+   "issue": "Dark mode readability issues"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "The app shows other people's private data",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 2,
+   "issue": "Social feed and influencer content clutter"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 1,
+   "issue": "UI/UX redesign complaints"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 5,
+   "outcome": "watch",
+   "found": 5,
+   "issue": "Notifications broken after update"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "The app shows other people's private data",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Privacy violations and data exposure"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 5,
+   "outcome": "watch",
+   "found": 5,
+   "issue": "Dark mode text is unreadable"
+  },
+  {
+   "app": "Sonos",
+   "problem": "The app shows other people's private data",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Personal data or other users' information is visible"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 5,
+   "outcome": "missed",
+   "found": 5,
+   "issue": "App is slow or unresponsive"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Dark mode readability issues"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Notifications not working after update"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 4,
+   "issue": "Dark mode text unreadable"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "The app shows other people's private data",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Privacy and data exposure concerns"
+  }
+ ],
+ "nulls": [
+  {
+   "app": "Duolingo: Learn Languages",
+   "runs": 200,
+   "falseAlarms": 11
+  },
+  {
+   "app": "Sonos",
+   "runs": 200,
+   "falseAlarms": 5
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "runs": 200,
+   "falseAlarms": 9
+  }
+ ],
+ "costUsd": 0.76
+}

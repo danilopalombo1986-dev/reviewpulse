@@ -8,9 +8,13 @@ const PROBLEMS = [
   "Notifications stopped arriving after the update",
   "Text is unreadable in dark mode",
   "The app shows other people's private data",
+  // Added on 1 January 2027, after the last change to the prompts.
+  "The app switched to another language by itself",
+  "The letters became tiny and cannot be enlarged",
+  "Files exported from the app are empty",
 ];
-const PLANTED = [3, 5], NULL_RUNS = 200;
-const llm = new TokenFactory({ apiKey: process.env.NEBIUS_API_KEY });
+const PLANTED = [3, 5], NULL_RUNS = 1000;
+const llm = new TokenFactory({ apiKey: process.env.NEBIUS_API_KEY, baseUrl: process.env.NEBIUS_BASE_URL, judge: process.env.JUDGE });
 const reports = await Promise.all(process.argv.slice(2).map(async (f) => JSON.parse(await readFile(f, "utf8"))));
 const rows = [], jobs = [];
 
@@ -20,7 +24,7 @@ for (const rep of reports) for (const problem of PROBLEMS) for (const planted of
     rows.push({ app: rep.app.name, problem, planted, outcome: d.outcome, found: d.found, issue: d.issue && d.issue.name });
   } catch (e) { rows.push({ app: rep.app.name, problem, planted, outcome: "error", error: e.message }); }
 });
-await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) await jobs.shift()(); }));
+await Promise.all(Array.from({ length: 12 }, async () => { while (jobs.length) await jobs.shift()(); }));
 
 // False alarms: the same reviews with their dates shuffled inside each country. Nothing is really rising, so every alarm is false.
 const nulls = reports.map((rep) => {
@@ -39,6 +43,6 @@ const nulls = reports.map((rep) => {
 });
 
 const out = { date: new Date().toISOString().slice(0, 10), models: llm.models, drills: rows.sort((a, b) => a.planted - b.planted || a.app.localeCompare(b.app)), nulls, costUsd: +costOf(llm.usage).toFixed(2) };
-await writeFile(new URL("results.json", import.meta.url), JSON.stringify(out, null, 1));
+await writeFile(process.env.OUT || new URL("results.json", import.meta.url), JSON.stringify(out, null, 1));
 for (const n of PLANTED) { const r = rows.filter((x) => x.planted === n); console.log(`${n} planted: alarm ${r.filter((x) => x.outcome === "alarm").length}, watch ${r.filter((x) => x.outcome === "watch").length}, missed ${r.filter((x) => x.outcome === "missed").length}, error ${r.filter((x) => x.outcome === "error").length}, of ${r.length}`); }
 console.table(rows); console.table(nulls); console.log("cost $" + out.costUsd);

@@ -85,7 +85,7 @@
 
     <section class="wrap" id="accuracy">
       <h2>How often does the alarm work?</h2>
-      <p class="sub">Measured, not promised. We hid fake complaints among 500 real reviews per app, on problems never used while building the detector.</p>
+      <p class="sub">Measured, not promised. We hid fake complaints among 500 real reviews per app, with six different problems. Three of them were written after the last change to the detector.</p>
       <div id="bench" class="bench"></div>
     </section>
 
@@ -93,9 +93,9 @@
       <h2>How it works</h2>
       <ol class="steps">
         <li><h3>Read</h3><p>DeepSeek V4.1 Flash on Nebius Token Factory reads every review, in any language, and writes short problem labels and a one-line English summary.</p></li>
-        <li><h3>Group</h3><p>Labels are merged into issues. GLM-5.4 then looks for specific problems hidden inside the broad ones. It sees no dates, so it cannot favour what is new.</p></li>
+        <li><h3>Group</h3><p>Labels are merged into issues. NVIDIA Nemotron 3.5 Super VL then looks for specific problems hidden inside the broad ones. It sees no dates, so it cannot favour what is new.</p></li>
         <li><h3>Test against luck</h3><p>Plain code compares recent mentions with what would be normal in each country, then shuffles the timing 2,000 times. An alarm rings only if luck almost never does the same.</p></li>
-        <li><h3>Double-check</h3><p>GLM-5.4 re-reads the reviews behind each alert and throws out the unrelated ones. The statistics run again on what is left.</p></li>
+        <li><h3>Double-check</h3><p>Nemotron re-reads the reviews behind each alert and throws out the unrelated ones. The statistics run again on what is left.</p></li>
         <li><h3>Hand off</h3><p>A 20-second brief, a ready GitHub issue with the evidence, and reply drafts in the reviewer’s language, for a person to approve.</p></li>
       </ol>
       <p class="note">To watch an app every day, use the <a href="https://github.com/danilopalombo1986-dev/reviewpulse#run-it-every-day">command line</a>. It remembers past reviews and sends a Slack or Discord message only for new alarms.</p>

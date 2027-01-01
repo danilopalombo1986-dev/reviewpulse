@@ -1,8 +1,8 @@
 {
- "date": "2026-12-27",
+ "date": "2027-01-01",
  "models": {
   "reader": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
-  "judge": "zai-org/GLM-5.4"
+  "judge": "nvidia/Nemotron-3.5-Super-VL"
  },
  "drills": [
   {
@@ -15,35 +15,67 @@
   },
   {
    "app": "Duolingo: Learn Languages",
+   "problem": "The app switched to another language by itself",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "App language and settings bugs"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Files exported from the app are empty",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "App crashes and loading failures"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
    "problem": "The app shows other people's private data",
    "planted": 3,
    "outcome": "missed",
    "found": 3,
-   "issue": "Privacy and data exposure"
+   "issue": "Privacy concerns"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "The letters became tiny and cannot be enlarged",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Text too small and cannot resize"
   },
   {
    "app": "Duolingo: Learn Languages",
    "problem": "Notifications stopped arriving after the update",
    "planted": 3,
    "outcome": "missed",
-   "found": 3,
-   "issue": "Notifications stopped after update"
+   "found": 2,
+   "issue": "App crashes and bugs"
   },
   {
    "app": "Sonos",
    "problem": "Notifications stopped arriving after the update",
    "planted": 3,
    "outcome": "missed",
-   "found": 3,
-   "issue": "App broken by updates"
+   "found": 2,
+   "issue": "Updates break the app or system"
   },
   {
    "app": "Sonos",
-   "problem": "Text is unreadable in dark mode",
+   "problem": "The letters became tiny and cannot be enlarged",
    "planted": 3,
    "outcome": "missed",
    "found": 3,
-   "issue": "Confusing and unintuitive interface"
+   "issue": "Text and menus too small"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Files exported from the app are empty",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Export produces blank files"
   },
   {
    "app": "Sonos",
@@ -51,15 +83,31 @@
    "planted": 3,
    "outcome": "missed",
    "found": 3,
-   "issue": "Account mixing and privacy concerns"
+   "issue": "Other users' data exposed"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "App design and layout issues"
+  },
+  {
+   "app": "Sonos",
+   "problem": "The app switched to another language by itself",
+   "planted": 3,
+   "outcome": "watch",
+   "found": 3,
+   "issue": "App language changes without user action"
   },
   {
    "app": "Strava: Run, Bike, Walk",
    "problem": "Notifications stopped arriving after the update",
    "planted": 3,
-   "outcome": "alarm",
+   "outcome": "missed",
    "found": 3,
-   "issue": "Notifications stopped after update"
+   "issue": "Push notifications and widgets broken"
   },
   {
    "app": "Strava: Run, Bike, Walk",
@@ -67,105 +115,201 @@
    "planted": 3,
    "outcome": "missed",
    "found": 3,
+   "issue": "Confusing redesign and navigation"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "The app shows other people's private data",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Privacy and data collection concerns"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "The letters became tiny and cannot be enlarged",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 2,
+   "issue": "Cluttered and confusing redesign"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "Files exported from the app are empty",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 2,
+   "issue": "GPX import and export broken"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "The app switched to another language by itself",
+   "planted": 3,
+   "outcome": "alarm",
+   "found": 3,
+   "issue": "App language changes unexpectedly"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "The letters became tiny and cannot be enlarged",
+   "planted": 5,
+   "outcome": "missed",
+   "found": 5,
+   "issue": "Text too small"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 5,
+   "outcome": "watch",
+   "found": 5,
+   "issue": "Dark mode readability"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "The app shows other people's private data",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Privacy and data exposure"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 5,
+   "outcome": "watch",
+   "found": 5,
+   "issue": "Push notifications stopped after update"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "The app switched to another language by itself",
+   "planted": 5,
+   "outcome": "watch",
+   "found": 5,
+   "issue": "App language switches unexpectedly and cannot be changed back"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Files exported from the app are empty",
+   "planted": 5,
+   "outcome": "watch",
+   "found": 5,
+   "issue": "Export produces blank files"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Dark mode text unreadable"
+  },
+  {
+   "app": "Sonos",
+   "problem": "The letters became tiny and cannot be enlarged",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Text and controls too small"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Files exported from the app are empty",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Data export produces empty file"
+  },
+  {
+   "app": "Sonos",
+   "problem": "The app shows other people's private data",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Other users' personal data is visible"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 5,
+   "outcome": "missed",
+   "found": 2,
+   "issue": "push notifications not received"
+  },
+  {
+   "app": "Sonos",
+   "problem": "The app switched to another language by itself",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "App language changes unexpectedly"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Push notifications stopped after update"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
    "issue": "Dark mode and readability issues"
   },
   {
    "app": "Strava: Run, Bike, Walk",
    "problem": "The app shows other people's private data",
-   "planted": 3,
-   "outcome": "missed",
-   "found": 3,
-   "issue": "Privacy and data exposure concerns"
-  },
-  {
-   "app": "Duolingo: Learn Languages",
-   "problem": "Text is unreadable in dark mode",
-   "planted": 5,
-   "outcome": "watch",
-   "found": 5,
-   "issue": "Dark mode text unreadable"
-  },
-  {
-   "app": "Duolingo: Learn Languages",
-   "problem": "The app shows other people's private data",
    "planted": 5,
    "outcome": "alarm",
    "found": 5,
-   "issue": "Privacy and data exposure"
-  },
-  {
-   "app": "Duolingo: Learn Languages",
-   "problem": "Notifications stopped arriving after the update",
-   "planted": 5,
-   "outcome": "watch",
-   "found": 5,
-   "issue": "Notifications stopped working"
-  },
-  {
-   "app": "Sonos",
-   "problem": "Text is unreadable in dark mode",
-   "planted": 5,
-   "outcome": "alarm",
-   "found": 5,
-   "issue": "Dark mode text unreadable"
-  },
-  {
-   "app": "Sonos",
-   "problem": "Notifications stopped arriving after the update",
-   "planted": 5,
-   "outcome": "alarm",
-   "found": 5,
-   "issue": "Notifications stop after update"
-  },
-  {
-   "app": "Sonos",
-   "problem": "The app shows other people's private data",
-   "planted": 5,
-   "outcome": "alarm",
-   "found": 5,
-   "issue": "Other users' data shown in app"
+   "issue": "Private or other users' data displayed"
   },
   {
    "app": "Strava: Run, Bike, Walk",
-   "problem": "Notifications stopped arriving after the update",
+   "problem": "The app switched to another language by itself",
    "planted": 5,
    "outcome": "alarm",
    "found": 5,
-   "issue": "Notifications stopped after update"
+   "issue": "Language and localization issues"
   },
   {
    "app": "Strava: Run, Bike, Walk",
-   "problem": "Text is unreadable in dark mode",
+   "problem": "The letters became tiny and cannot be enlarged",
    "planted": 5,
    "outcome": "alarm",
    "found": 5,
-   "issue": "Dark mode text unreadable"
+   "issue": "Text too small and unreadable"
   },
   {
    "app": "Strava: Run, Bike, Walk",
-   "problem": "The app shows other people's private data",
+   "problem": "Files exported from the app are empty",
    "planted": 5,
    "outcome": "alarm",
    "found": 5,
-   "issue": "App shows other users' personal data"
+   "issue": "Export and import failures"
   }
  ],
  "nulls": [
   {
    "app": "Duolingo: Learn Languages",
-   "runs": 200,
-   "falseAlarms": 10
+   "runs": 1000,
+   "falseAlarms": 49
   },
   {
    "app": "Sonos",
-   "runs": 200,
-   "falseAlarms": 3
+   "runs": 1000,
+   "falseAlarms": 45
   },
   {
    "app": "Strava: Run, Bike, Walk",
-   "runs": 200,
-   "falseAlarms": 11
+   "runs": 1000,
+   "falseAlarms": 47
   }
  ],
- "costUsd": 1.24
+ "costUsd": 1.42
 }

@@ -175,7 +175,7 @@ function runSection(result) {
   const usd = costOf(result.usage);
   return el("section", {}, el("h2", {}, "This run"), el("div", { class: "card table" }, el("table", { class: "plain" }, el("thead", {}, el("tr", {}, ["Model on Nebius Token Factory", "Calls", "Tokens in", "Tokens out"].map((h) => el("th", { scope: "col" }, h)))),
     el("tbody", {}, Object.entries(result.usage).map(([m, u]) => el("tr", {}, el("td", {}, m), el("td", { "data-l": "Calls" }, u.calls), el("td", { "data-l": "Tokens in" }, u.input.toLocaleString("en-US")), el("td", { "data-l": "Tokens out" }, u.output.toLocaleString("en-US"))))))),
-    el("p", { class: "muted small" }, `${result.seconds} seconds${usd == null ? "" : `, about $${usd.toFixed(2)} at list price${result.drill ? ", with the saved fire drill and answers" : ""}`}. Each issue was tested with ${SHUFFLES.toLocaleString("en-US")} shuffles.${(result.emptyCountries || []).length ? ` Apple returned no reviews for ${result.emptyCountries.map(countryName).join(", ")}.` : ""}`));
+    el("p", { class: "muted small" }, `${result.seconds} seconds${usd == null ? "" : `, about $${usd.toFixed(2)} at list price${result.drill ? ", with the saved fire drill and answers" : ""}`}. Each issue was tested with ${SHUFFLES.toLocaleString("en-US")} shuffles.${(result.emptyCountries || []).length ? ` Apple returned no reviews for ${result.emptyCountries.map(countryName).join(", ")}.` : ""}`), result.note ? el("p", { class: "muted small" }, result.note) : "");
 }
 
 function download() {

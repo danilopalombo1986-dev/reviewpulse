@@ -25,9 +25,9 @@ Every AI step is a direct call to [Nebius Token Factory](https://docs.tokenfacto
 | Step | Done by | What happens |
 |---|---|---|
 | Read | DeepSeek V4.1 Flash | Labels every review, in any language, in batches of 25 |
-| Group | DeepSeek V4.1 Flash, then GLM-5.4 | Merges labels into issues, then looks for specific problems hidden inside broad ones. It never sees dates, so it cannot favour what is new |
+| Group | DeepSeek V4.1 Flash, then NVIDIA Nemotron 3.5 Super VL | Merges labels into issues, then looks for specific problems hidden inside broad ones. It never sees dates, so it cannot favour what is new |
 | Test against luck | Plain code | Compares recent mentions with what would be normal in each country, then shuffles the dates 2,000 times |
-| Double-check | GLM-5.4 | Re-reads the reviews behind each alert and rejects unrelated ones. The statistics run again on what is left |
+| Double-check | NVIDIA Nemotron 3.5 Super VL | Re-reads the reviews behind each alert and rejects unrelated ones. The statistics run again on what is left |
 | Hand off | Both | Brief, reply drafts, GitHub issue |
 
 "Recent" means the last 7 days in each country, or the newest third of the reviews when an app is so busy that 7 days cover almost everything. Many issues are tested at once, so the shuffle compares each one with the *strongest* fluke among all of them. An alarm needs at least 3 recent mentions and a luck below 5%.
@@ -36,21 +36,34 @@ The engine is one file, [`web/engine.js`](web/engine.js), used by both the web a
 
 ## How often does the alarm work?
 
-We hid fake complaints among 500 real reviews for each of three apps, using three problems that were not used while building the detector. Then we shuffled the dates of the real reviews, so that nothing was really rising, and counted the alarms.
+We hid fake complaints among 500 real reviews for each of three apps. Then we shuffled the dates of the real reviews, so that nothing was really rising, and counted the alarms.
 
-| | Latest run | Earlier run, same day |
-|---|---|---|
-| 5 fake reviews in 500 | 9 of 9 caught (7 alarm, 2 watch) | 8 of 9 (8 alarm) |
-| 3 fake reviews in 500 | 1 of 9 caught | 2 of 9 |
-| False alarms | 24 of 600 (4.0%) | 20 of 600 (3.3%) |
+| | 1 January 2027, 6 problems |
+|---|---|
+| 5 fake reviews in 500 | 16 of 18 caught (12 alarm, 4 watch) |
+| 3 fake reviews in 500 | 2 of 18 caught |
+| False alarms | 141 of 3,000 (4.7%) |
 
-"Caught" means that an alert appeared and was mainly about the fake reviews. Between the two runs we made a new saved report for Sonos and added a fallback for incomplete groupings. The models are not deterministic, so expect small differences.
+"Caught" means that an alert appeared and was mainly about the fake reviews. Three of the six problems were written after the last change to the prompts. On those alone it caught 8 of 9 with 5 fakes, and 2 of 9 with 3.
 
-This is a small test on three apps, and the fake reviews are written by the same family of models that reads them, so real complaints can be harder. Script and raw results are in [`bench/`](bench/). To repeat it (about $1.25 at list price):
+This is a small test on three apps, and the fake reviews are written by the same model that checks the alerts, so real complaints can be harder. The models are not deterministic, so expect small differences. To repeat it (about $1.50 at list price):
 
 ```sh
 NEBIUS_API_KEY=... node bench/drills.js web/reports/*.json
 ```
+
+### Why Nemotron is the second model
+
+Until 31 December the second model was GLM-5.4. On 1 January we ran the same test, with the three older problems, on both:
+
+| 5 fake reviews in 500 | Caught | Cost of the test |
+|---|---|---|
+| GLM-5.4 (three runs) | 8, 9 and 8 of 9 | $1.19 |
+| Nemotron 3.5 Super VL (two runs) | 8 and 8 of 9 | $0.83 and $0.76 |
+
+We saw no clear difference in quality, and its list price is almost five times lower. Nemotron had two weak spots: it named broad problems before small ones, and it cited hundreds of reviews as proof of one sentence. We changed two prompts and limited each sentence to six sources. All results are in [`bench/`](bench/).
+
+The three saved reports use reviews collected on 27 December 2026. Their issues, alarm checks, briefs, answers and fire drills were redone with Nemotron on 1 January 2027.
 
 ## Use it
 

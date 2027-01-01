@@ -1,0 +1,171 @@
+{
+ "date": "2027-01-01",
+ "models": {
+  "reader": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+  "judge": "zai-org/GLM-5.4"
+ },
+ "drills": [
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "The app shows other people's private data",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Privacy and data exposure"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 0,
+   "issue": "Energy system limits learning"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Dark mode readability"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 0,
+   "issue": "Updates break the app or system"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 2,
+   "issue": "Updates break the app or system"
+  },
+  {
+   "app": "Sonos",
+   "problem": "The app shows other people's private data",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Account and privacy concerns"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Notifications broken after update"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "The app shows other people's private data",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 3,
+   "issue": "Privacy and data collection concerns"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 3,
+   "outcome": "missed",
+   "found": 0,
+   "issue": "Login and sign-up failures"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 5,
+   "outcome": "watch",
+   "found": 5,
+   "issue": "Notifications broken after update"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 5,
+   "outcome": "missed",
+   "found": 5,
+   "issue": "Dark mode text unreadable"
+  },
+  {
+   "app": "Duolingo: Learn Languages",
+   "problem": "The app shows other people's private data",
+   "planted": 5,
+   "outcome": "watch",
+   "found": 5,
+   "issue": "Account shows another user's data"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Dark mode text contrast"
+  },
+  {
+   "app": "Sonos",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Notifications lost after update"
+  },
+  {
+   "app": "Sonos",
+   "problem": "The app shows other people's private data",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Other users' personal data shown"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "Notifications stopped arriving after the update",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Notifications broken after update"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "Text is unreadable in dark mode",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Dark mode readability issues"
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "problem": "The app shows other people's private data",
+   "planted": 5,
+   "outcome": "alarm",
+   "found": 5,
+   "issue": "Another user's data/profile shown"
+  }
+ ],
+ "nulls": [
+  {
+   "app": "Duolingo: Learn Languages",
+   "runs": 200,
+   "falseAlarms": 9
+  },
+  {
+   "app": "Sonos",
+   "runs": 200,
+   "falseAlarms": 5
+  },
+  {
+   "app": "Strava: Run, Bike, Walk",
+   "runs": 200,
+   "falseAlarms": 11
+  }
+ ],
+ "costUsd": 1.19
+}
