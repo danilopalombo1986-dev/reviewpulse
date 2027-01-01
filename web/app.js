@@ -254,7 +254,7 @@ $("form").addEventListener("submit", async (e) => {
   const countries = [...$("countries").querySelectorAll("input:checked")].map((i) => i.value);
   if (!countries.length) return fail("Pick at least one country.");
   if (!$("key").value.trim()) return fail("Add your Nebius Token Factory key, or open one of the saved reports above.", $("key"));
-  saveKey(); $("go").disabled = true; const prog = progressIn(slot);
+  saveKey(); $("go").disabled = true; const prog = progressIn(slot); slot.scrollIntoView({ block: "center" }); // the progress bar starts below the fold
   try {
     let id = picked ? picked.id : parseAppId($("app").value);
     if (!id) { const [first] = await searchApps($("app").value.trim(), countries[0]); if (!first) throw new Error("No app found with that name. Paste its App Store link instead."); choose(first); id = first.id; }
